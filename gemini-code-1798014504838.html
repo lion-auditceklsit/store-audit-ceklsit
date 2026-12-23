@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Audit Checklist Store - Quality Accounting-002-REV 01</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #0f3d6e;
+      --primary-hover: #0a2b4d;
+      --border: #d7dee6;
+      --text: #1e293b;
+      --muted: #64748b;
+      --yes: #15803d;
+      --yes-bg: #dcfce7;
+      --no: #b91c1c;
+      --no-bg: #fee2e2;
+      --na: #475569;
+      --na-bg: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header.topbar {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    .topbar-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .topbar h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    .topbar small { display: block; opacity: 0.85; font-size: 12px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, .btn {
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #fff;
+      color: var(--primary);
+      transition: 0.15s ease;
+    }
+    button:hover { opacity: 0.92; }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-outline { background: transparent; color: #fff; border-color: rgba(255,255,255,0.45); }
+
+    main { max-width: 1100px; margin: 18px auto 40px; padding: 0 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      color: var(--primary);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input[type="text"], input[type="date"], input[type="number"], textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    textarea { min-height: 54px; resize: vertical; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .stat-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #f8fafc;
+    }
+    .stat-box .num { font-size: 20px; font-weight: 700; color: var(--primary); }
+    .stat-box .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .item-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .item-title { font-weight: 700; font-size: 13px; color: var(--primary); }
+    .item-ref { font-size: 11px; color: var(--muted); background: #f1f5f9; padding: 2px 6px; border-radius: 4px; }
+    .item-desc { font-size: 13.5px; margin: 4px 0 10px; }
+    .status-group { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+    .status-btn {
+      padding: 6px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 12.5px;
+      background: #fff;
+      color: var(--text);
+    }
+    .status-btn.active-yes { background: var(--yes-bg); border-color: var(--yes); color: var(--yes); }
+    .status-btn.active-no { background: var(--no-bg); border-color: var(--no); color: var(--no); }
+    .status-btn.active-na { background: var(--na-bg); border-color: var(--na); color: var(--na); }
+
+    .calc-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .calc-result { font-size: 18px; font-weight: 700; color: #1d4ed8; margin-top: 6px; }
+
+    .print-only { display: none; }
+    .save-note { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+    @media print {
+      @page { size: A4; margin: 10mm; }
+      body { background: #fff; color: #000; font-size: 10px; }
+      header.topbar, .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      main { max-width: none; margin: 0; padding: 0; }
+      table.pdf-table { width: 100%; border-collapse: collapse; margin-top: 6px; page-break-inside: auto; }
+      table.pdf-table th, table.pdf-table td {
+        border: 1px solid #000;
+        padding: 4px 5px;
+        vertical-align: top;
+        text-align: left;
+      }
+      table.pdf-table th { background: #e5e7eb !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-weight: 700; }
+      .pdf-cat { background: #f1f5f9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-weight: 700; }
+      .pdf-header-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+      .pdf-header-table td { border: 1px solid #000; padding: 4px 6px; }
+      .pdf-sign { width: 100%; border-collapse: collapse; margin-top: 14px; page-break-inside: avoid; }
+      .pdf-sign td { width: 50%; border: 1px solid #000; padding: 8px; vertical-align: top; height: 95px; }
+      .pdf-footer { font-size: 9px; margin-top: 8px; display: flex; justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div>
+        <h1>Audit Checklist Store</h1>
+        <small>Form No.: Quality Accounting-002-REV 01 - October 2026</small>
+      </div>
+      <div class="actions">
+        <button class="btn-outline" onclick="exportJSON()">Export JSON</button>
+        <button class="btn-outline" onclick="document.getElementById('importFile').click()">Import JSON</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)" />
+        <button class="btn-danger" onclick="resetData()">Reset</button>
+        <button class="btn-success" onclick="printPDF()">Preview &amp; Cetak PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="no-print">
+      <div class="card">
+        <h2>Informasi Header Audit</h2>
+        <div class="grid">
+          <div>
+            <label>Organization</label>
+            <input type="text" id="organization" placeholder="Lion Group" oninput="saveMeta()" />
+          </div>
+          <div>
+            <label>Subject</label>
+            <input type="text" id="subject" placeholder="Audit Store / Stock Opname" oninput="saveMeta()" />
+          </div>
+          <div>
+            <label>Location</label>
+            <input type="text" id="location" placeholder="Contoh: BTH / CGK / DMK" oninput="saveMeta()" />
+          </div>
+          <div>
+            <label>Audit Date</label>
+            <input type="date" id="auditDate" oninput="saveMeta()" />
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat-box"><div class="num" id="statTotal">0</div><div class="lbl">Total Item</div></div>
+          <div class="stat-box"><div class="num" id="statAnswered">0</div><div class="lbl">Terisi</div></div>
+          <div class="stat-box"><div class="num" id="statYes" style="color:var(--yes)">0</div><div class="lbl">Yes</div></div>
+          <div class="stat-box"><div class="num" id="statNo" style="color:var(--no)">0</div><div class="lbl">No</div></div>
+          <div class="stat-box"><div class="num" id="statNA" style="color:var(--na)">0</div><div class="lbl">N/A</div></div>
+        </div>
+        <div class="save-note" id="saveStatus">Auto-save aktif di browser ini (localStorage).</div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('Facility', this)">1. Facility</button>
+        <button class="tab-btn" onclick="switchTab('Flow Process', this)">2. Flow Process</button>
+        <button class="tab-btn" onclick="switchTab('System & Inventory', this)">3. System &amp; Inventory</button>
+        <button class="tab-btn" onclick="switchTab('All', this)">Tampilkan Semua</button>
+      </div>
+
+      <div id="stockCalcBox" class="calc-box" style="display:none;">
+        <strong>Kalkulator Akurasi Stock Opname / Cycle Counting</strong>
+        <div class="grid" style="margin-top:8px;">
+          <div>
+            <label>Matched Items (Jumlah Item Cocok)</label>
+            <input type="number" id="matchedItems" min="0" placeholder="0" oninput="calcStock()" />
+          </div>
+          <div>
+            <label>Total Item</label>
+            <input type="number" id="totalItems" min="0" placeholder="0" oninput="calcStock()" />
+          </div>
+        </div>
+        <div class="calc-result" id="stockAccuracy">Akurasi: -</div>
+      </div>
+
+      <div id="checklistContainer"></div>
+
+      <div class="card">
+        <h2>Pengesahan / Tanda Tangan</h2>
+        <div class="grid">
+          <div>
+            <label>Nama Auditor</label>
+            <input type="text" id="auditorName" oninput="saveMeta()" />
+          </div>
+          <div>
+            <label>ID Auditor</label>
+            <input type="text" id="auditorId" oninput="saveMeta()" />
+          </div>
+          <div>
+            <label>Nama PIC Store</label>
+            <input type="text" id="picName" oninput="saveMeta()" />
+          </div>
+          <div>
+            <label>ID PIC Store</label>
+            <input type="text" id="picId" oninput="saveMeta()" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="print-only" id="printView"></div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'audit_checklist_store_v1';
+
+    const CHECKLIST_ITEMS = [
+      { id: '1a-1', no: '1', sub: 'a', cat: 'Facility', subcat: 'Room Layout', q: 'Apakah tata letak ruangan aktual sudah sesuai dengan denah/rencana yang disetujui?', ref: 'Housing Facility Layout Chapter 3 / Declaration' },
+      { id: '1b-1', no: '1', sub: 'b', cat: 'Facility', subcat: 'Code Location', q: 'Kode lokasi apa saja yang digunakan di area store?', ref: 'MTSPM Chap 1.1 & System' },
+      { id: '1c-1', no: '1', sub: 'c', cat: 'Facility', subcat: 'Temperature and Humidity', q: 'Apakah kondisi ventilasi baik, serta apakah perangkat pengontrol suhu dan kelembapan tersedia, valid, dan mutakhir (up to date)?', ref: 'MTSPM Chap 1.1, 1.2 & QN No.47/BAT-QN/II/2017 Rev.01' },
+      { id: '1d-1', no: '1', sub: 'd', cat: 'Facility', subcat: 'Segregation', q: 'Apakah pemisahan (segregation) sudah diterapkan dengan benar?', ref: 'MTSPM Chap 1.1 & CASR 145.101' },
+      { id: '1d-2', no: '1', sub: 'd', cat: 'Facility', subcat: 'Segregation', q: 'Apakah pemisahan antara komponen pesawat (aircraft parts) dan non-pesawat (non-aircraft parts) sudah dilakukan?', ref: 'MTSPM Chap 1.1 & CASR 145.101' },
+      { id: '1d-3', no: '1', sub: 'd', cat: 'Facility', subcat: 'Segregation', q: 'Apakah pemisahan antara komponen serviceable dan unserviceable sudah dilakukan?', ref: 'MTSPM Chap 1.1 & CASR 145.101' },
+      { id: '1d-4', no: '1', sub: 'd', cat: 'Facility', subcat: 'Segregation', q: 'Apakah penandaan segregasi pada bin jelas sehingga Storeman dapat menempatkan material di tempat yang tepat?', ref: 'MTSPM Chap 1.1 & CASR 145.101' },
+      { id: '1e-1', no: '1', sub: 'e', cat: 'Facility', subcat: 'Cleanliness', q: 'Apakah area store dalam kondisi bersih?', ref: 'MTSPM Chapter 1.1' },
+      { id: '1f-1', no: '1', sub: 'f', cat: 'Facility', subcat: 'Security', q: 'Apakah pintu dilengkapi fingerprint lock dan selalu terkunci setiap saat?', ref: 'MTSPM Chapter 1.1' },
+      { id: '1f-2', no: '1', sub: 'f', cat: 'Facility', subcat: 'Security', q: 'Apakah seluruh area store tercakup oleh CCTV?', ref: '-' },
+      { id: '1f-3', no: '1', sub: 'f', cat: 'Facility', subcat: 'Security', q: 'Apakah CCTV mengarah ke area masuk, rak, dan komponen di area depan?', ref: '-' },
+      { id: '1f-4', no: '1', sub: 'f', cat: 'Facility', subcat: 'Security', q: 'Apakah CCTV mengarah ke rak dan barang yang disimpan sehingga mencakup seluruh komponen?', ref: '-' },
+      { id: '1f-5', no: '1', sub: 'f', cat: 'Facility', subcat: 'Security', q: 'Apakah CCTV mengarah ke konter, area persiapan, dan area serah terima barang?', ref: '-' },
+      { id: '1g-1', no: '1', sub: 'g', cat: 'Facility', subcat: 'Safety', q: 'Apakah alat pemadam api (fire extinguishers) dan overhead fire sprinklers mutakhir dalam inspeksi serta dalam kondisi baik?', ref: '-' },
+      { id: '1g-2', no: '1', sub: 'g', cat: 'Facility', subcat: 'Safety', q: 'Apakah seluruh pintu keluar darurat bebas hambatan dan rambu exit dalam kondisi baik?', ref: '-' },
+      { id: '1h-1', no: '1', sub: 'h', cat: 'Facility', subcat: 'Lighting', q: 'Apakah seluruh lampu berfungsi dengan baik (tidak ada yang mati, redup, atau berkedip)?', ref: '-' },
+
+      { id: '2a-1', no: '2', sub: 'a', cat: 'Flow Process', subcat: 'TO Receiving', q: 'Apakah aset dan spare part yang diterima oleh Store sudah dilengkapi nomor order eMRO?', ref: 'MTSPM Chapter 2.1.3' },
+      { id: '2a-2', no: '2', sub: 'a', cat: 'Flow Process', subcat: 'TO Receiving', q: 'Apakah sistem eMRO diperbarui secara real-time sesuai penerimaan aktual?', ref: 'MTSPM Chapter 2.1.3' },
+      { id: '2a-3', no: '2', sub: 'a', cat: 'Flow Process', subcat: 'TO Receiving', q: 'Apakah lokasi pengirim (shipper) dan contact person tercantum jelas pada dokumen pengiriman?', ref: 'MTSPM Chapter 2.1.3' },
+      { id: '2a-4', no: '2', sub: 'a', cat: 'Flow Process', subcat: 'TO Receiving', q: 'Apakah barang yang diterima sudah dilengkapi tag/label?', ref: 'MTSPM Chapter 2.1.3' },
+      { id: '2a-5', no: '2', sub: 'a', cat: 'Flow Process', subcat: 'TO Receiving', q: 'Apakah seluruh spare part eks-pesawat (ex aircraft) yang diterima sudah diregistrasikan ke sistem eMRO oleh Store?', ref: 'MTSPM Chapter 2.1.3' },
+      { id: '2b-1', no: '2', sub: 'b', cat: 'Flow Process', subcat: 'RTS Part', q: 'Apakah tanggal pengembalian diperbarui secara real-time atau masih dalam batas waktu yang diizinkan?', ref: 'MTSPM Chapter 2.5.1' },
+      { id: '2b-2', no: '2', sub: 'b', cat: 'Flow Process', subcat: 'RTS Part', q: 'Apakah nama dan ID pemberi serta penerima tercatat dengan jelas?', ref: 'MTSPM Chapter 2.5.1' },
+      { id: '2c-1', no: '2', sub: 'c', cat: 'Flow Process', subcat: 'Tool In', q: 'Apakah seluruh alat yang dikembalikan ke Store sudah diperbarui ke sistem eMRO?', ref: 'MTSPM Chapter 2.3.2' },
+      { id: '2c-2', no: '2', sub: 'c', cat: 'Flow Process', subcat: 'Tool In', q: 'Apakah tanggal pengembalian pinjaman diperbarui secara real-time?', ref: 'MTSPM Chapter 2.3.2' },
+      { id: '2c-3', no: '2', sub: 'c', cat: 'Flow Process', subcat: 'Tool In', q: 'Apakah nama dan ID orang yang mengembalikan alat tercatat dengan jelas?', ref: 'MTSPM Chapter 2.3.2' },
+      { id: '2c-4', no: '2', sub: 'c', cat: 'Flow Process', subcat: 'Tool In', q: 'Apakah seluruh alat yang dikembalikan ke Store dalam kondisi bersih?', ref: 'MTSPM Chapter 2.3.2' },
+      { id: '2d-1', no: '2', sub: 'd', cat: 'Flow Process', subcat: 'ESDS Placement', q: 'Apakah sistem ESDS sudah diterapkan?', ref: 'MTSPM Chapter 3.2' },
+      { id: '2d-2', no: '2', sub: 'd', cat: 'Flow Process', subcat: 'ESDS Placement', q: 'Apakah personel memahami dan memiliki kesadaran terkait ESDS?', ref: 'MTSPM Chapter 3.2' },
+      { id: '2d-3', no: '2', sub: 'd', cat: 'Flow Process', subcat: 'ESDS Placement', q: 'Apakah bins ditandai dengan jelas?', ref: 'MTSPM Chapter 3.2' },
+      { id: '2d-4', no: '2', sub: 'd', cat: 'Flow Process', subcat: 'ESDS Placement', q: 'Apakah perlengkapan keselamatan (safety equipment) tersedia?', ref: 'MTSPM Chapter 3.2' },
+      { id: '2e-1', no: '2', sub: 'e', cat: 'Flow Process', subcat: 'TO Creation', q: 'Apakah aset dan spare part yang dikirim oleh Store sudah dilengkapi nomor order eMRO?', ref: 'MTSPM Chapter 2.4' },
+      { id: '2e-2', no: '2', sub: 'e', cat: 'Flow Process', subcat: 'TO Creation', q: 'Apakah sistem eMRO diperbarui secara real-time sesuai pengiriman aktual?', ref: 'MTSPM Chapter 2.4' },
+      { id: '2e-3', no: '2', sub: 'e', cat: 'Flow Process', subcat: 'TO Creation', q: 'Apakah lokasi tujuan dan contact person tercantum jelas pada pengiriman?', ref: 'MTSPM Chapter 2.4' },
+      { id: '2f-1', no: '2', sub: 'f', cat: 'Flow Process', subcat: 'Part Issuance', q: 'Apakah seluruh aset dan spare part yang diberikan untuk dipasang di pesawat sudah diperbarui ke sistem eMRO?', ref: 'MTSPM Chapter 2.3.1' },
+      { id: '2f-2', no: '2', sub: 'f', cat: 'Flow Process', subcat: 'Part Issuance', q: 'Apakah tanggal pengeluaran diperbarui secara real-time atau masih dalam batas waktu yang diizinkan?', ref: 'MTSPM Chapter 2.3.1' },
+      { id: '2f-3', no: '2', sub: 'f', cat: 'Flow Process', subcat: 'Part Issuance', q: 'Apakah nama dan ID pemberi serta penerima tercatat dengan jelas?', ref: 'MTSPM Chapter 2.3.1' },
+      { id: '2g-1', no: '2', sub: 'g', cat: 'Flow Process', subcat: 'Tool Out', q: 'Apakah seluruh alat yang dipinjamkan oleh Store tercatat ke sistem eMRO?', ref: 'MTSPM Chapter 2.3.2' },
+      { id: '2g-2', no: '2', sub: 'g', cat: 'Flow Process', subcat: 'Tool Out', q: 'Apakah tanggal peminjaman diperbarui secara real-time?', ref: 'MTSPM Chapter 2.3.2' },
+      { id: '2g-3', no: '2', sub: 'g', cat: 'Flow Process', subcat: 'Tool Out', q: 'Apakah nama dan ID peminjam tercatat dengan jelas?', ref: 'MTSPM Chapter 2.3.2' },
+      { id: '2g-4', no: '2', sub: 'g', cat: 'Flow Process', subcat: 'Tool Out', q: 'Apakah seluruh alat yang dipinjamkan oleh Store dalam kondisi bersih?', ref: 'MTSPM Chapter 2.3.2' },
+
+      { id: '3a-1', no: '3', sub: 'a', cat: 'System & Inventory', subcat: 'eMRO User', q: 'Apakah User ID dan modul akses sesuai dengan log sistem?', ref: 'System Log' },
+      { id: '3b-1', no: '3', sub: 'b', cat: 'System & Inventory', subcat: 'Binning Check', q: 'Apakah jumlah total bin aktual serta nama bin sesuai dengan data yang terdaftar di sistem (Bin Print)?', ref: 'Bin Print & Actual' },
+      { id: '3c-1', no: '3', sub: 'c', cat: 'System & Inventory', subcat: 'Transaction Check', q: 'Apakah catatan transaksi di store selama satu tahun terakhir sudah diperiksa berdasarkan riwayat inventori (Inventory History)?', ref: 'Inventory History' },
+      { id: '3d-1', no: '3', sub: 'd', cat: 'System & Inventory', subcat: 'Stock Check', q: 'Apakah Stock Opname / Cycle Counting telah dilakukan dan akurasi stoknya diverifikasi?', ref: 'Available Inventory' },
+      { id: '3d-2', no: '3', sub: 'd', cat: 'System & Inventory', subcat: 'Stock Check', q: 'Berapa persentase akurasi stock opname atau cycle counting berdasarkan perhitungan {(Jumlah Item Cocok / Total Item) x 100%}?', ref: 'Available Inventory' }
+    ];
+
+    let state = {
+      meta: {
+        organization: 'Lion Group',
+        subject: '',
+        location: '',
+        auditDate: '',
+        auditorName: '',
+        auditorId: '',
+        picName: '',
+        picId: '',
+        matchedItems: '',
+        totalItems: ''
+      },
+      answers: {}
+    };
+
+    let currentTab = 'Facility';
+
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try { state = JSON.parse(saved); } catch (e) {}
+      }
+      document.getElementById('organization').value = state.meta.organization || 'Lion Group';
+      document.getElementById('subject').value = state.meta.subject || '';
+      document.getElementById('location').value = state.meta.location || '';
+      document.getElementById('auditDate').value = state.meta.auditDate || '';
+      document.getElementById('auditorName').value = state.meta.auditorName || '';
+      document.getElementById('auditorId').value = state.meta.auditorId || '';
+      document.getElementById('picName').value = state.meta.picName || '';
+      document.getElementById('picId').value = state.meta.picId || '';
+      document.getElementById('matchedItems').value = state.meta.matchedItems || '';
+      document.getElementById('totalItems').value = state.meta.totalItems || '';
+      calcStock(true);
+    }
+
+    function persist() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const now = new Date().toLocaleTimeString('id-ID');
+      document.getElementById('saveStatus').textContent = `Tersimpan otomatis pukul ${now} (localStorage).`;
+      updateStats();
+    }
+
+    function saveMeta() {
+      state.meta.organization = document.getElementById('organization').value;
+      state.meta.subject = document.getElementById('subject').value;
+      state.meta.location = document.getElementById('location').value;
+      state.meta.auditDate = document.getElementById('auditDate').value;
+      state.meta.auditorName = document.getElementById('auditorName').value;
+      state.meta.auditorId = document.getElementById('auditorId').value;
+      state.meta.picName = document.getElementById('picName').value;
+      state.meta.picId = document.getElementById('picId').value;
+      persist();
+    }
+
+    function setAnswer(id, status) {
+      if (!state.answers[id]) state.answers[id] = { status: '', remark: '' };
+      state.answers[id].status = status;
+      persist();
+      renderList();
+    }
+
+    function setRemark(id, remark) {
+      if (!state.answers[id]) state.answers[id] = { status: '', remark: '' };
+      state.answers[id].remark = remark;
+      persist();
+    }
+
+    function calcStock(silent = false) {
+      const m = parseFloat(document.getElementById('matchedItems').value);
+      const t = parseFloat(document.getElementById('totalItems').value);
+      state.meta.matchedItems = document.getElementById('matchedItems').value;
+      state.meta.totalItems = document.getElementById('totalItems').value;
+      const el = document.getElementById('stockAccuracy');
+      if (!isNaN(m) && !isNaN(t) && t > 0) {
+        const pct = ((m / t) * 100).toFixed(2);
+        el.textContent = `Akurasi: ${pct}% (${m} / ${t})`;
+        if (!state.answers['3d-2']) state.answers['3d-2'] = { status: '', remark: '' };
+        state.answers['3d-2'].remark = `Akurasi: ${pct}% (${m}/${t} item)`;
+      } else {
+        el.textContent = 'Akurasi: -';
+      }
+      if (!silent) persist();
+    }
+
+    function updateStats() {
+      let yes = 0, no = 0, na = 0;
+      CHECKLIST_ITEMS.forEach(item => {
+        const s = state.answers[item.id]?.status;
+        if (s === 'Yes') yes++;
+        else if (s === 'No') no++;
+        else if (s === 'N/A') na++;
+      });
+      document.getElementById('statTotal').textContent = CHECKLIST_ITEMS.length;
+      document.getElementById('statAnswered').textContent = yes + no + na;
+      document.getElementById('statYes').textContent = yes;
+      document.getElementById('statNo').textContent = no;
+      document.getElementById('statNA').textContent = na;
+    }
+
+    function switchTab(tab, btn) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('stockCalcBox').style.display = (tab === 'System & Inventory' || tab === 'All') ? 'block' : 'none';
+      renderList();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function renderList() {
+      const container = document.getElementById('checklistContainer');
+      const items = currentTab === 'All' ? CHECKLIST_ITEMS : CHECKLIST_ITEMS.filter(i => i.cat === currentTab);
+      let html = '';
+      items.forEach(item => {
+        const ans = state.answers[item.id] || { status: '', remark: '' };
+        html += `
+          <div class="item-card">
+            <div class="item-head">
+              <div class="item-title">${item.no}.${item.sub} — ${item.subcat}</div>
+              <div class="item-ref">${item.ref}</div>
+            </div>
+            <div class="item-desc">${item.q}</div>
+            <div class="status-group">
+              <button class="status-btn ${ans.status === 'Yes' ? 'active-yes' : ''}" onclick="setAnswer('${item.id}', 'Yes')">Yes</button>
+              <button class="status-btn ${ans.status === 'No' ? 'active-no' : ''}" onclick="setAnswer('${item.id}', 'No')">No</button>
+              <button class="status-btn ${ans.status === 'N/A' ? 'active-na' : ''}" onclick="setAnswer('${item.id}', 'N/A')">N/A</button>
+            </div>
+            <textarea placeholder="Catatan / Temuan (Remark)..." oninput="setRemark('${item.id}', this.value)">${escapeHtml(ans.remark)}</textarea>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    }
+
+    function buildPrintView() {
+      const m = state.meta;
+      let rows = '';
+      let lastCat = '';
+      CHECKLIST_ITEMS.forEach(item => {
+        if (item.cat !== lastCat) {
+          rows += `<tr class="pdf-cat"><td colspan="8">${item.no}. ${item.cat}</td></tr>`;
+          lastCat = item.cat;
+        }
+        const ans = state.answers[item.id] || { status: '', remark: '' };
+        rows += `
+          <tr>
+            <td style="width:28px;text-align:center;">${item.sub}</td>
+            <td style="width:95px;">${item.subcat}</td>
+            <td>${escapeHtml(item.q)}</td>
+            <td style="width:110px;">${escapeHtml(item.ref)}</td>
+            <td style="width:32px;text-align:center;">${ans.status === 'Yes' ? '✓' : ''}</td>
+            <td style="width:32px;text-align:center;">${ans.status === 'No' ? '✓' : ''}</td>
+            <td style="width:32px;text-align:center;">${ans.status === 'N/A' ? '✓' : ''}</td>
+            <td style="width:140px;">${escapeHtml(ans.remark)}</td>
+          </tr>
+        `;
+      });
+      document.getElementById('printView').innerHTML = `
+        <h2 style="text-align:center;margin:0 0 8px;">AUDIT CHECKLIST</h2>
+        <table class="pdf-header-table">
+          <tr>
+            <td><strong>Organization:</strong> ${escapeHtml(m.organization)}</td>
+            <td><strong>Location:</strong> ${escapeHtml(m.location)}</td>
+          </tr>
+          <tr>
+            <td><strong>Subject:</strong> ${escapeHtml(m.subject)}</td>
+            <td><strong>Audit Date:</strong> ${escapeHtml(m.auditDate)}</td>
+          </tr>
+        </table>
+        <table class="pdf-table">
+          <thead>
+            <tr>
+              <th>Sub</th>
+              <th>Category</th>
+              <th>Description</th>
+              <th>Reference</th>
+              <th>Yes</th>
+              <th>No</th>
+              <th>N/A</th>
+              <th>Remark</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <table class="pdf-sign">
+          <tr>
+            <td><strong>Auditor</strong><br/><br/><br/>Nama: ${escapeHtml(m.auditorName)}<br/>ID: ${escapeHtml(m.auditorId)}</td>
+            <td><strong>PIC Store</strong><br/><br/><br/>Nama: ${escapeHtml(m.picName)}<br/>ID: ${escapeHtml(m.picId)}</td>
+          </tr>
+        </table>
+        <div class="pdf-footer">
+          <span>Form No.: Quality Accounting-002-REV 01 - October 2026</span>
+          <span>Lion Group - Store Audit</span>
+        </div>
+      `;
+    }
+
+    function printPDF() {
+      buildPrintView();
+      window.print();
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `audit-store-${state.meta.location || 'draft'}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          state = JSON.parse(e.target.result);
+          persist();
+          loadState();
+          renderList();
+          alert('Data JSON berhasil diimpor.');
+        } catch (err) {
+          alert('File JSON tidak valid.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function resetData() {
+      if (!confirm('Hapus semua jawaban dan reset form?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    }
+
+    loadState();
+    renderList();
+    updateStats();
+  </script>
+</body>
+</html>
